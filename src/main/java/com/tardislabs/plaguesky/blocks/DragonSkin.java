@@ -13,16 +13,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Random;
 import java.util.Vector;
 
-@Mod.EventBusSubscriber(modid = PlagueSky.MODID)
+@EventBusSubscriber(modid = PlagueSky.MODID)
 public class DragonSkin extends GrassBlock {
     /**
      * Game time when plague last actually spread
@@ -50,10 +52,12 @@ public class DragonSkin extends GrassBlock {
     }
 
     @SubscribeEvent
-    public static void onWorldTick( TickEvent.ServerTickEvent event) {
-        doTick(event);
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
+            doTick(event);
+        }
     }
-
+    
     @Override
     public void randomTick(@NotNull BlockState state, ServerLevel world, @NotNull BlockPos pos, @NotNull RandomSource rand) {
 
@@ -67,6 +71,8 @@ public class DragonSkin extends GrassBlock {
         Data data = new Data(levelPath);
 
         if (data.isHealing()) {
+            if (world.getBlockState(pos.below()).getBlock() == BlockRegistry.DRAGONSKIN.get()) return;
+            
             if (now < nextDecay) return;
             if (rand.nextInt(100) >= Config.COMMON.decayPercent.get()) return;
 
@@ -196,12 +202,12 @@ public class DragonSkin extends GrassBlock {
      * @param event Information about the event
      * @return Status string for debugging purposes
      */
-    private static String doTick(TickEvent.ServerTickEvent event) {
+    private static String doTick(LevelTickEvent.Post event) {
         String status = "";
 
         // I hope this is correct.
-        ServerLevel world = event.getServer().overworld();
-        String levelPath = event.getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().toString();
+        ServerLevel world = ServerLifecycleHooks.getCurrentServer().getLevel(Level.OVERWORLD);
+        String levelPath = ServerLifecycleHooks.getCurrentServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().toString();
 
         status = status + "Tick.";
         Data data = new Data(levelPath);
@@ -273,7 +279,7 @@ public class DragonSkin extends GrassBlock {
      * @param event Information about the event
      */
     @SubscribeEvent
-    public void OnWorldLoad(PlayerEvent.PlayerChangedDimensionEvent event) {
+    public static void OnWorldLoad(PlayerEvent.PlayerChangedDimensionEvent event) {
         if ((event.getFrom().equals(Level.OVERWORLD))) {
             lastSpread = 0;
             lastSpreadCheck = 0;

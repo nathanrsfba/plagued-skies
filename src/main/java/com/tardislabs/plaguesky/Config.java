@@ -4,12 +4,10 @@ import java.util.List;
 
 import org.apache.commons.lang3.tuple.Pair;
 
-import com.google.common.collect.ImmutableList;
-
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
-import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
-import net.minecraftforge.common.ForgeConfigSpec.IntValue;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
+import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 
 public class Config {
     public static class Common {
@@ -30,7 +28,7 @@ public class Config {
         public final BooleanValue patchyDecay;
         public final ConfigValue<List<? extends String>> dropBlocks;
 
-        public Common(ForgeConfigSpec.Builder builder) {
+        public Common(ModConfigSpec.Builder builder) {
             builder.push("General");
 
             seedTime = builder
@@ -93,29 +91,31 @@ public class Config {
             // This is also somewhat black magic to me
             dropBlocks = builder
                     .comment("The blocks that might be released from Dragonscale. " +
-                            "This can be a resource ID (minecraft:stone) or a tag" +
-                            "entry (#forge:ores/iron)")
-                    .defineList("dropBlocks", ImmutableList.of(
-                            "#forge:ores/iron",
-                            "#forge:ores/diamond",
-                            "#forge:ores/gold"
-                    ), (val) -> true);
+                            "This can be a resource ID (minecraft:stone) or a tag " +
+                            "entry (#c:ores/iron)")
+                    .defineList("dropBlocks",
+                            List.of(
+                                    "#c:ores/iron",
+                                    "#c:ores/diamond",
+                                    "#c:ores/gold"
+                            ),
+                            () -> "minecraft:stone", // value used for new entries in the config GUI
+                            val -> val instanceof String);
 
             debug = builder
                     .comment("Display debugging data in the console")
                     .define("debug", false);
             builder.pop();
         }
-
     }
 
     public static final Common COMMON;
-    public static final ForgeConfigSpec COMMON_SPEC;
+    public static final ModConfigSpec COMMON_SPEC;
 
     static {
         // This is all still black magic to me - NR
-        Pair<Common, ForgeConfigSpec> commonSpecPair =
-                new ForgeConfigSpec.Builder().configure(Common::new);
+        Pair<Common, ModConfigSpec> commonSpecPair =
+                new ModConfigSpec.Builder().configure(Common::new);
         COMMON = commonSpecPair.getLeft();
         COMMON_SPEC = commonSpecPair.getRight();
     }

@@ -13,13 +13,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.List;
 
-@Mod.EventBusSubscriber(modid = PlagueSky.MODID)
+@EventBusSubscriber(modid = PlagueSky.MODID)
 public class PSBlockEvent {
     @SuppressWarnings("resource")
     @SubscribeEvent
@@ -30,7 +30,7 @@ public class PSBlockEvent {
 
         ServerLevel world = (ServerLevel) event.getLevel();
         PlayerList players = world.getServer().getPlayerList();
-
+        
         if( !world.dimension().equals( Level.OVERWORLD )) {
             return;
         }

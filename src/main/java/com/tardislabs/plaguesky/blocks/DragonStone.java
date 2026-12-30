@@ -1,5 +1,6 @@
 package com.tardislabs.plaguesky.blocks;
 
+import com.mojang.serialization.MapCodec;
 import com.tardislabs.plaguesky.Config;
 import com.tardislabs.plaguesky.PlagueSky;
 
@@ -19,13 +20,20 @@ import java.util.*;
 
 public class DragonStone extends FallingBlock {
 
+    public static final MapCodec<DragonStone> CODEC = simpleCodec(DragonStone::new);
+    
     Vector<BlockState> oreBlocks = null;
 
     public DragonStone(Properties props) {
         super(props);
     }
 
-    @SuppressWarnings("deprecation")
+    // 2. Implement the required abstract method
+    @Override
+    protected MapCodec<? extends FallingBlock> codec() {
+        return CODEC;
+    }
+
     @Override
     public void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource rand) {
         // Call this so the block falls
